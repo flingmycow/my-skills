@@ -46,14 +46,17 @@ def test_references_are_strictly_one_level_deep():
 
 
 def test_zero_personal_identifiers_in_public_repo():
-    forbidden = re.compile(r"\b(fumi|saito|fumisaito)\b", re.IGNORECASE)
+    forbidden = re.compile(
+        r"(/Users/[A-Za-z0-9._-]+/|/home/[A-Za-z0-9._-]+/|C:\\Users\\[A-Za-z0-9._-]+\\)",
+        re.IGNORECASE,
+    )
     for path in REPO_ROOT.rglob("*"):
         if not path.is_file() or ".git" in path.parts or "__pycache__" in path.parts or ".pytest_cache" in path.parts:
             continue
         if path.name == "test_skill_structure.py":
             continue
         content = path.read_text(encoding="utf-8", errors="ignore")
-        assert not forbidden.search(content), f"Personal identifier leaked into public repo file: {path}"
+        assert not forbidden.search(content), f"Personal home path leaked into public repo file: {path}"
 
 
 def test_scheduling_pack_pins_short_schedules_cron_tz_and_weak_spots_backup():
